@@ -1,0 +1,33 @@
+using UnityEngine;
+
+public enum TipoRecogible { Bidon, Coca, Alcohol, Cigarros }
+
+public class Recogible : Interactuable
+{
+    public TipoRecogible tipo;
+
+    public override void Interactuar(PlayerController2D jugador)
+    {
+        switch (tipo)
+        {
+            case TipoRecogible.Bidon:
+                EstadoJuego.tieneBidon = true;
+                HudNivel.Mensaje("Recogiste un bidon de combustible.");
+                break;
+            case TipoRecogible.Coca:
+                EstadoJuego.coca++;
+                HudNivel.Mensaje("Recogiste hojas de coca.");
+                break;
+            case TipoRecogible.Alcohol:
+                EstadoJuego.alcohol++;
+                HudNivel.Mensaje("Recogiste alcohol de 96 grados.");
+                break;
+            case TipoRecogible.Cigarros:
+                EstadoJuego.cigarros++;
+                HudNivel.Mensaje("Recogiste cigarros.");
+                break;
+        }
+        HudNivel.Aviso("");
+        Destroy(gameObject);
+    }
+}
