@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/MenuPrincipal.unity
+    guid: 5a2952c93040d9845b1816f6d4ae5c17
+  - enabled: 1
+    path: Assets/_Project/Scenes/Nivel1_Bocamina.unity
+    guid: 4b6d92c01b733a84688dee7974d1fdd0
+  - enabled: 1
+    path: Assets/_Project/Scenes/Nivel2_CamaraTio.unity
+    guid: 9074e5e0b09a8e14bb55f9bd2d581013
+  - enabled: 1
+    path: Assets/_Project/Scenes/Creditos.unity
+    guid: 99550985a60155940b0f93284578acc8
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

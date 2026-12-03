@@ -1,11 +1,15 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class Generador : Interactuable
 {
     [Tooltip("Objetos que se encienden al arrancar (luz, brillo, etc.)")]
     public GameObject[] activarAlEncender;
 
-    public override void Interactuar(PlayerController2D jugador)
+    [Tooltip("Hook para la siguiente iteracion: abrir jaula, radio, etc.")]
+    public UnityEvent alEncender;
+
+    public override void Interactuar(PlayerController3D jugador)
     {
         if (EstadoJuego.generadorActivo)
         {
@@ -20,8 +24,14 @@ public class Generador : Interactuable
 
         EstadoJuego.tieneBidon = false;
         EstadoJuego.generadorActivo = true;
-        foreach (var g in activarAlEncender)
-            if (g != null) g.SetActive(true);
+
+        if (activarAlEncender != null)
+        {
+            foreach (var g in activarAlEncender)
+                if (g != null) g.SetActive(true);
+        }
+
+        if (alEncender != null) alEncender.Invoke();
 
         aviso = "Generador encendido";
         HudNivel.Aviso(aviso);

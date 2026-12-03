@@ -1,10 +1,10 @@
+using System;
 using System.Collections;
+using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Cambio de pantalla con fundido a negro. Uso: Transicion.Ir("Nivel2");
-// Se crea sola, no hace falta ponerla en la escena.
 public class Transicion : MonoBehaviour
 {
     static Transicion instancia;
@@ -15,14 +15,15 @@ public class Transicion : MonoBehaviour
     {
         if (instancia != null) return;
 
-        var go = new GameObject("Transicion");
+        var go = new GameObject("Transicion", typeof(RectTransform));
         DontDestroyOnLoad(go);
 
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 999;
+        go.transform.localScale = Vector3.one;
 
-        var negro = new GameObject("Negro");
+        var negro = new GameObject("Negro", typeof(RectTransform));
         negro.transform.SetParent(go.transform, false);
         var img = negro.AddComponent<Image>();
         img.color = Color.black;
@@ -38,25 +39,75 @@ public class Transicion : MonoBehaviour
         instancia.grupo.blocksRaycasts = false;
     }
 
-    public static void Ir(string escena, float duracion = 0.8f)
+    public static bool PuedeCargar(string escena)
     {
-        Asegurar();
-        if (!instancia.ocupado)
-            instancia.StartCoroutine(instancia.Rutina(escena, duracion));
+        if (string.IsNullOrWhiteSpace(escena)) return false;
+        if (Application.CanStreamedLevelBeLoaded(escena)) return true;
+
+        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        {
+            string ruta = SceneUtility.GetScenePathByBuildIndex(i);
+            if (string.IsNullOrEmpty(ruta)) continue;
+            if (ruta == escena || Path.GetFileNameWithoutExtension(ruta) == escena)
+                return true;
+        }
+
+        return false;
     }
 
-    IEnumerator Rutina(string escena, float duracion)
+    public static bool Ir(string escena, float duracion = 0.8f, Action<bool> alTerminar = null)
+    {
+        if (!PuedeCargar(escena))
+        {
+            Debug.LogWarning("[Transicion] La escena no existe o no esta en Build Settings: " + escena);
+            alTerminar?.Invoke(false);
+            return false;
+        }
+
+        Asegurar();
+
+        if (instancia == null || instancia.ocupado)
+        {
+            alTerminar?.Invoke(false);
+            return false;
+        }
+
+        instancia.StartCoroutine(instancia.Rutina(escena, Mathf.Max(0.01f, duracion), alTerminar));
+        return true;
+    }
+
+    IEnumerator Rutina(string escena, float duracion, Action<bool> alTerminar)
     {
         ocupado = true;
         grupo.blocksRaycasts = true;
         yield return Fundido(0f, 1f, duracion);
 
-        var op = SceneManager.LoadSceneAsync(escena);
+        AsyncOperation op = null;
+        try
+        {
+            op = SceneManager.LoadSceneAsync(escena);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogException(ex);
+        }
+
+        if (op == null)
+        {
+            Debug.LogError("[Transicion] No se pudo iniciar la carga de: " + escena);
+            yield return Fundido(1f, 0f, duracion);
+            grupo.blocksRaycasts = false;
+            ocupado = false;
+            alTerminar?.Invoke(false);
+            yield break;
+        }
+
         while (!op.isDone) yield return null;
 
         yield return Fundido(1f, 0f, duracion);
         grupo.blocksRaycasts = false;
         ocupado = false;
+        alTerminar?.Invoke(true);
     }
 
     IEnumerator Fundido(float desde, float hasta, float duracion)

@@ -1,13 +1,18 @@
 using UnityEngine;
 
-public enum TipoRecogible { Bidon, Coca, Alcohol, Cigarros }
+public enum TipoRecogible { Bidon, Coca, Alcohol, Cigarros, Bateria, Plata }
 
 public class Recogible : Interactuable
 {
     public TipoRecogible tipo;
 
-    public override void Interactuar(PlayerController2D jugador)
+    bool recogido;
+
+    public override void Interactuar(PlayerController3D jugador)
     {
+        if (recogido) return;
+        recogido = true;
+
         switch (tipo)
         {
             case TipoRecogible.Bidon:
@@ -26,7 +31,17 @@ public class Recogible : Interactuable
                 EstadoJuego.cigarros++;
                 HudNivel.Mensaje("Recogiste cigarros.");
                 break;
+            case TipoRecogible.Bateria:
+                EstadoJuego.bateria = Mathf.Min(EstadoJuego.BateriaMaxima, EstadoJuego.bateria + 35f);
+                HudNivel.Bateria(EstadoJuego.bateria);
+                HudNivel.Mensaje("Recogiste una bateria. La linterna recupero carga.");
+                break;
+            case TipoRecogible.Plata:
+                EstadoJuego.tomoPlata = true;
+                HudNivel.Mensaje("Recogiste la placa de plata del Tio.");
+                break;
         }
+
         HudNivel.Aviso("");
         Destroy(gameObject);
     }
